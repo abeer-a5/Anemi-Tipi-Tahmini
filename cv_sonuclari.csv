@@ -1,0 +1,4 @@
+Model,macro-F1 (ort),macro-F1 (std),Accuracy (ort)
+Dummy,0.259,0.0,0.636
+Lojistik Regresyon,0.783,0.011,0.897
+Random Forest,0.799,0.007,0.918

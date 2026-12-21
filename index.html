@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c5c">
+<title>Anemi Tipi Tahmini</title>
+<style>
+  :root{
+    --bg:#f3f6f8; --card:#ffffff; --ink:#1b2a33; --muted:#64767f; --line:#dbe4e8;
+    --brand:#0f4c5c; --brand2:#1b7f8f;
+    --ok:#1e8e5a; --demir:#d9822b; --diger:#7b61a8; --warn:#b45309; --err:#c0392b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;
+       padding-bottom:calc(70px + env(safe-area-inset-bottom,0px));}
+  .wrap{max-width:520px;margin:0 auto;padding:0 14px}
+  header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+         padding:calc(18px + env(safe-area-inset-top,0px)) 16px 18px}
+  header h1{margin:0;font-size:20px;font-weight:700}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+  .card h2{margin:0 0 8px;font-size:15px;color:var(--brand);text-transform:uppercase;letter-spacing:.04em}
+  .hint{color:var(--muted);font-size:13px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chip{border:1px solid var(--brand2);background:#eef7f9;color:var(--brand);border-radius:999px;
+        padding:8px 12px;font-size:13px;cursor:pointer}
+  .chip:active{background:#d9eef2}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field{display:flex;flex-direction:column;justify-content:flex-end}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+  .field label small{font-weight:400;color:var(--muted)}
+  .field input,.field select{width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:10px;
+        font-size:16px;background:#fff;color:var(--ink)}
+  .field input:focus,.field select:focus{outline:2px solid var(--brand2);border-color:var(--brand2)}
+  .field.full{grid-column:1/-1}
+  .field.err input,.field.err select{border-color:var(--err);background:#fdf3f2}
+  .field.warn input{border-color:var(--warn);background:#fff8ee}
+  .field.okundu input,.field.okundu select{border-color:var(--ok);background:#f2fbf6}
+  .field.okundu .msg{color:var(--ok)}
+  .pdfbtn{display:inline-block;background:var(--brand);color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
+  .pdfbtn:active{opacity:.85}
+  #importOzet ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+  .msg{font-size:12px;margin-top:3px;min-height:0}
+  .field.err .msg{color:var(--err)} .field.warn .msg{color:var(--warn)}
+  .btns{display:flex;gap:10px;margin:14px 0 4px}
+  button.primary{flex:1;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;cursor:pointer}
+  button.primary:disabled{opacity:.5}
+  button.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand);border-radius:12px;padding:14px 16px;font-size:16px;cursor:pointer}
+  .banner{border-radius:12px;padding:12px;margin:12px 0;font-size:14px}
+  .banner.bad{background:#fdf3f2;border:1px solid var(--err);color:#7a2118}
+  .banner.warn{background:#fff8ee;border:1px solid var(--warn);color:#6b3a07}
+  .banner.info{background:#eef7f9;border:1px solid var(--brand2);color:#0c3b46}
+  #sonuc{display:none}
+  .sonuc-baslik{font-size:22px;font-weight:800;margin:2px 0 4px}
+  .rozet{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;color:#fff}
+  .bar{margin:10px 0}
+  .bar .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:3px}
+  .bar .track{height:12px;background:#e8eef1;border-radius:999px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:999px;width:0;transition:width .5s}
+  .yasal{font-size:12.5px;color:#4b5b63;border-top:1px dashed var(--line);margin-top:12px;padding-top:10px}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+      display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+  nav button{flex:1;border:0;background:#fff;padding:12px 0 10px;font-size:13px;color:var(--muted);cursor:pointer}
+  nav button.on{color:var(--brand);font-weight:700;box-shadow:inset 0 3px 0 var(--brand)}
+  .view{display:none} .view.on{display:block}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+  .kv b{color:var(--muted);font-weight:600}
+  ul.liste{margin:6px 0 0;padding-left:18px;font-size:14px} ul.liste li{margin:4px 0}
+  table.t{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  table.t td,table.t th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+  code{background:#eef2f4;padding:1px 5px;border-radius:5px;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Anemi Tipi Tahmini</h1>
+    <p>Tam kan sayımı (CBC) değerlerinden yapay zekâ destekli ön değerlendirme</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ===================== ANALİZ ===================== -->
+  <section id="v-analiz" class="view on">
+
+    <div id="modelBanner" class="banner bad" style="display:none">
+      <b>Model dosyası yüklenemedi.</b> <span id="modelBannerText"></span>
+      <div style="margin-top:8px"><input type="file" id="modelDosya" accept=".json"></div>
+    </div>
+
+    <div class="card">
+      <h2>CBC değerleri</h2>
+      <div class="hint">Laboratuvar sonucundaki değerleri girin (e-Nabız dahil). <b>Mutlak sayıları</b> (NEU#, LYM# gibi) girin, yüzde (%) değerlerini girmeyin. Ondalık için virgül ya da nokta kullanabilirsiniz.</div>
+      <div style="margin-top:12px">
+        <label class="pdfbtn" for="pdfDosya">PDF rapor yükle</label>
+        <input type="file" id="pdfDosya" accept=".pdf,application/pdf" style="display:none">
+        <div class="hint" style="margin-top:6px">e-Nabız gibi metin içeren PDF raporlardan değerler otomatik okunur. Dosya cihazınızdan çıkmaz; ad, doğum tarihi gibi bilgiler okunmaz.</div>
+        <div id="importOzet"></div>
+      </div>
+      <div class="chips" id="ornekler">
+        <button type="button" class="chip" data-ornek="saglikli">Örnek: Sağlıklı</button>
+        <button type="button" class="chip" data-ornek="demir">Örnek: Demir eksikliği</button>
+        <button type="button" class="chip" data-ornek="diger">Örnek: Belirsiz</button>
+      </div>
+    </div>
+
+    <div class="card" id="formKart">
+      <div class="grid" id="form"></div>
+      <div class="btns">
+        <button type="button" class="ghost" id="btnTemizle">Temizle</button>
+        <button type="button" class="primary" id="btnAnaliz">Analiz Et</button>
+      </div>
+      <div class="hint" id="formOzet"></div>
+    </div>
+
+    <div class="card" id="sonuc" aria-live="polite"></div>
+  </section>
+
+  <!-- ===================== HAKKINDA ===================== -->
+  <section id="v-hakkinda" class="view">
+    <div class="card">
+      <h2>Amaç</h2>
+      <p style="margin:0;font-size:14px">Girilen CBC değerlerinden kişinin <b>sağlıklı</b>, <b>demir eksikliği anemisi</b> veya <b>diğer anemi</b> profiline uyup uymadığını tahmin eden bir <b>karar destek prototipidir</b>. Tanı koymaz; hekimin yerine geçmez.</p>
+    </div>
+
+    <div class="card">
+      <h2>Kullanım dışı</h2>
+      <ul class="liste">
+        <li>Tıbbi tanı veya tedavi kararı vermek</li>
+        <li>Hamileler, çocuklar ve kanser hastaları (veri setinde yoktu)</li>
+        <li>Eksik veya hatalı girilmiş değerlerle analiz</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Veri</h2>
+      <div class="kv">
+        <b>Kaynak</b><span>Kılıçarslan, Çelik, Şahin (2022). Anemia Dataset. Mendeley Data, V1</span>
+        <b>DOI</b><span>10.17632/dt89jydgnv.1</span>
+        <b>Lisans</b><span>CC BY 4.0</span>
+        <b>Merkez</b><span>Tokat Gaziosmanpaşa Üniv. Tıp Fakültesi, 2013–2018</span>
+        <b>Boyut</b><span>15.300 hasta (tekrarlar silinince 15.212)</span>
+        <b>Özellikler</b><span>Cinsiyet + 17 CBC parametresi</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Model</h2>
+      <div class="kv" id="modelBilgi"></div>
+      <p class="hint" style="margin:8px 0 0">Tahmin tamamen cihaz üzerinde yapılır; girdiğiniz değerler ve yüklediğiniz PDF hiçbir yere gönderilmez. PDF okuma: Mozilla PDF.js (Apache-2.0).</p>
+    </div>
+
+    <div class="card">
+      <h2>Performans (test seti, 3.043 hasta)</h2>
+      <table class="t">
+        <tr><th>Sınıf</th><th>F1 skoru</th></tr>
+        <tr><td>Sağlıklı</td><td>≈ 1.00</td></tr>
+        <tr><td>Demir eksikliği</td><td>≈ 0.85</td></tr>
+        <tr><td>Diğer anemi</td><td>≈ 0.56</td></tr>
+      </table>
+      <p class="hint" style="margin:8px 0 0">Genel doğruluk ≈ %92, macro-F1 ≈ 0.80. "Sağlıklı / anemi" ayrımı büyük ölçüde hemoglobin ve cinsiyete dayanır; asıl zor kısım demir eksikliği ile diğer anemiyi ayırmaktır.</p>
+    </div>
+
+    <div class="card">
+      <h2>Sınırlılıklar</h2>
+      <ul class="liste">
+        <li>Veri tek bir merkezden geliyor; başka hastane/cihazlarda başarı değişebilir (dış doğrulama yapılmadı).</li>
+        <li>"Diğer anemi" sınıfı zayıf; model demir eksikliği ile diğer anemiyi sık karıştırır.</li>
+        <li>B12 ve folat eksikliği ayrı ayrı tahmin edilemez (örnek sayısı çok az, CBC yeterli değil).</li>
+        <li>Erkeklerde genel hata oranı (≈ %11) kadınlara (≈ %7) göre daha yüksek; özellikle erkeklerde demir eksikliği daha sık "diğer anemi" olarak sınıflanıyor (≈ %32; kadınlarda ≈ %9).</li>
+        <li>Hemoglobin değeri cinsiyete göre karar sınırına (kadın 12, erkek 13 g/dL) çok yakınsa hata artar.</li>
+        <li>Birimler yaygın laboratuvar birimleridir; veri setinin birim tablosuyla kontrol edilmelidir.</li>
+        <li>PDW, MPV, PCT ve RDW gibi indeksler cihaza/laboratuvara göre değişebilir; veri tek merkezden geldiği için başka laboratuvar sonuçlarında başarı düşebilir.</li>
+        <li>Güven oranı %60'ın altında olan tahminler "güvenilir değil" olarak işaretlenir.</li>
+        <li>PDF içe aktarma yalnızca metin içeren raporlar içindir (e-Nabız benzeri); taranmış/fotoğraf raporlar okunamaz. Okunan değerler her zaman kontrol edilmelidir.</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<nav>
+  <button id="nAnaliz" class="on" type="button">Analiz</button>
+  <button id="nHakkinda" type="button">Model Kartı</button>
+</nav>
+
+<script src="pdf.worker.js"></script>
+<script src="pdf.lib.js"></script>
+<script src="rapor.js"></script>
+<script src="motor.js"></script>
+<script src="model.js"></script>
+<script>
+/* ======================= ALAN TANIMLARI ======================= */
+// key = model.json içindeki özellik adı (sıra model.meta.features ile eşleşir)
+const ALANLAR = [
+  {grup:"Kırmızı kan hücreleri", key:"HGB",  ad:"Hemoglobin (HGB)",             birim:"g/dL"},
+  {grup:null, key:"HCT",  ad:"Hematokrit (HCT)",             birim:"%"},
+  {grup:null, key:"RBC",  ad:"Eritrosit sayısı (RBC)",       birim:"×10⁶/µL"},
+  {grup:null, key:"MCV",  ad:"Ort. eritrosit hacmi (MCV)",   birim:"fL"},
+  {grup:null, key:"MCH",  ad:"Ort. eritrosit Hb (MCH)",      birim:"pg"},
+  {grup:null, key:"MCHC", ad:"MCHC",                         birim:"g/dL"},
+  {grup:null, key:"RDW",  ad:"Dağılım genişliği (RDW / RDW-CV)", birim:"%"},
+  {grup:"Beyaz kan hücreleri", key:"WBC", ad:"Lökosit (WBC)", birim:"×10³/µL"},
+  {grup:null, key:"NE#",  ad:"Nötrofil (NE# / NEU#)",   birim:"×10³/µL"},
+  {grup:null, key:"LY#",  ad:"Lenfosit (LY# / LYM#)",   birim:"×10³/µL"},
+  {grup:null, key:"MO#",  ad:"Monosit (MO# / MONO#)",   birim:"×10³/µL"},
+  {grup:null, key:"EO#",  ad:"Eozinofil (EO# / EOS#)",  birim:"×10³/µL"},
+  {grup:null, key:"BA#",  ad:"Bazofil (BA# / BASO#)",   birim:"×10³/µL"},
+  {grup:"Trombositler", key:"PLT", ad:"Trombosit (PLT)",     birim:"×10³/µL"},
+  {grup:null, key:"MPV",  ad:"Ort. trombosit hacmi (MPV)",   birim:"fL"},
+  {grup:null, key:"PCT",  ad:"Plateletkrit (PCT)",           birim:"%"},
+  {grup:null, key:"PDW",  ad:"Trombosit dağılımı (PDW)", birim:"cihaza göre"},
+];
+
+// Tipik değerler (eğitim verisinin sınıf medyanları) — demo içindir, gerçek hasta değildir
+const ORNEKLER = {"saglikli": {"GENDER": 0, "WBC": 7.44, "NE#": 4.29, "LY#": 2.27, "MO#": 0.5, "EO#": 0.11, "BA#": 0.06, "RBC": 4.77, "HGB": 13.3, "HCT": 40.23, "MCV": 85.08, "MCH": 28.23, "MCHC": 33.1, "RDW": 12.8, "PLT": 251.0, "MPV": 8.95, "PCT": 0.22, "PDW": 19.26}, "demir": {"GENDER": 0, "WBC": 7.38, "NE#": 4.42, "LY#": 2.04, "MO#": 0.51, "EO#": 0.11, "BA#": 0.05, "RBC": 4.35, "HGB": 10.9, "HCT": 34.17, "MCV": 78.3, "MCH": 24.9, "MCHC": 31.6, "RDW": 15.0, "PLT": 272.0, "MPV": 8.9, "PCT": 0.24, "PDW": 18.67}, "diger": {"GENDER": 1, "WBC": 7.28, "NE#": 4.44, "LY#": 1.66, "MO#": 0.54, "EO#": 0.11, "BA#": 0.05, "RBC": 4.09, "HGB": 11.8, "HCT": 35.5, "MCV": 87.17, "MCH": 28.71, "MCHC": 32.87, "RDW": 14.23, "PLT": 200.0, "MPV": 9.2, "PCT": 0.17, "PDW": 18.2}};
+</script>
+<script>
+/* ======================= UYGULAMA MANTIĞI ======================= */
+const $ = (s, r=document) => r.querySelector(s);
+const SINIF_RENK = ["#1e8e5a", "#d9822b", "#7b61a8"];
+const SINIF_METIN = [
+  "Girilen değerler modelin “sağlıklı” profiliyle uyumlu.",
+  "Değerler demir eksikliği anemisi profiliyle uyumlu. Kesin tanı için ek tetkikler ve hekim değerlendirmesi gerekir.",
+  "Anemi profili var; ancak tür CBC ile güvenle ayırt edilemiyor (demir eksikliği dışındaki türler, ör. B12 veya folat eksikliği olabilir). Ek tetkikler gerekir."
+];
+let MODELX = null;           // yüklenen model
+let alanEl = {};             // key -> {wrap,input,msg}
+
+/* ---------- Form oluştur ---------- */
+function formuKur(){
+  const f = $("#form");
+  f.innerHTML = "";
+  // Cinsiyet
+  const g = document.createElement("div");
+  g.className = "field full";
+  g.innerHTML = `<label for="f_GENDER">Cinsiyet</label>
+    <select id="f_GENDER"><option value="">Seçiniz</option><option value="0">Kadın</option><option value="1">Erkek</option></select>
+    <div class="msg"></div>`;
+  f.appendChild(g);
+  alanEl.GENDER = {wrap:g, input:$("select",g), msg:$(".msg",g)};
+
+  for (const a of ALANLAR){
+    if (a.grup){
+      const h = document.createElement("div");
+      h.className = "field full"; h.style.marginTop = "6px";
+      h.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--brand)">${a.grup}</div>`;
+      f.appendChild(h);
+    }
+    const d = document.createElement("div");
+    d.className = "field";
+    d.innerHTML = `<label for="f_${a.key}">${a.ad} ${a.birim ? `<small>(${a.birim})</small>` : ""}</label>
+      <input id="f_${a.key}" type="text" inputmode="decimal" autocomplete="off" placeholder="—">
+      <div class="msg"></div>`;
+    f.appendChild(d);
+    alanEl[a.key] = {wrap:d, input:$("input",d), msg:$(".msg",d)};
+    alanEl[a.key].input.addEventListener("input", () => { temizleAlan(a.key); });
+  }
+  alanEl.GENDER.input.addEventListener("change", () => temizleAlan("GENDER"));
+}
+function temizleAlan(k){
+  const e = alanEl[k]; e.wrap.classList.remove("err","warn","okundu"); e.msg.textContent = "";
+}
+
+/* ---------- Sayı okuma ---------- */
+function sayiOku(metin){
+  const t = String(metin).trim().replace(",", ".");
+  if (t === "") return {durum:"bos"};
+  if (!/^\d+(\.\d+)?$/.test(t)) return {durum:"gecersiz"};
+  return {durum:"ok", deger: parseFloat(t)};
+}
+
+/* ---------- Doğrulama ---------- */
+function dogrula(){
+  const meta = MODELX.meta;
+  let hata = 0, uyari = 0, ilkHata = null;
+  const girdi = new Array(meta.features.length).fill(null);
+  const disAralik = [];
+
+  meta.features.forEach((ad, i) => {
+    const e = alanEl[ad];
+    e.wrap.classList.remove("err","warn","okundu"); e.msg.textContent = "";
+    if (ad === "GENDER"){
+      if (e.input.value === ""){ e.wrap.classList.add("err"); e.msg.textContent = "Cinsiyet seçin."; hata++; ilkHata = ilkHata || e.wrap; }
+      else girdi[i] = Number(e.input.value);
+      return;
+    }
+    const r = sayiOku(e.input.value);
+    if (r.durum === "bos"){ e.wrap.classList.add("err"); e.msg.textContent = "Bu alan zorunlu."; hata++; ilkHata = ilkHata || e.wrap; return; }
+    if (r.durum === "gecersiz"){ e.wrap.classList.add("err"); e.msg.textContent = "Geçerli bir sayı girin (ör. 12,5)."; hata++; ilkHata = ilkHata || e.wrap; return; }
+    girdi[i] = r.deger;
+    const ar = meta.ranges[ad];
+    if (ar && (r.deger < ar[0] || r.deger > ar[1])){
+      e.wrap.classList.add("warn");
+      e.msg.textContent = `Tipik aralığın dışında (${ar[0]} – ${ar[1]}). Değeri kontrol edin.`;
+      uyari++; disAralik.push(ad);
+    }
+  });
+  return {hata, uyari, girdi, ilkHata, disAralik};
+}
+
+/* ---------- Analiz ---------- */
+function analizEt(){
+  if (!MODELX) { alert("Model yüklenmedi."); return; }
+  const v = dogrula();
+  const ozet = $("#formOzet");
+  const sonuc = $("#sonuc");
+  if (v.hata > 0){
+    ozet.textContent = `${v.hata} alan eksik veya hatalı. Kırmızı alanları düzeltin.`;
+    ozet.style.color = "var(--err)";
+    sonuc.style.display = "none";
+    v.ilkHata.scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  ozet.textContent = ""; ozet.style.color = "";
+
+  const t0 = performance.now();
+  const r = tahminEt(MODELX, v.girdi);
+  const ms = performance.now() - t0;
+  sonucuGoster(r, v, ms);
+}
+
+function sonucuGoster(r, v, ms){
+  const meta = MODELX.meta;
+  const sonuc = $("#sonuc");
+  const yuzde = x => (x*100).toFixed(1).replace(".", ",") + "%";
+  let baslik, renk, rozet;
+
+  if (r.guvenilir){
+    baslik = meta.classes[r.sinifIndex];
+    renk = SINIF_RENK[r.sinifIndex];
+    rozet = `<span class="rozet" style="background:${renk}">Güven ${yuzde(r.guven)}</span>`;
+  } else {
+    baslik = "Tahmin güvenilir değil";
+    renk = "#b45309";
+    rozet = `<span class="rozet" style="background:${renk}">Güven ${yuzde(r.guven)} &lt; ${Math.round(meta.reliable_threshold*100)}%</span>`;
+  }
+
+  let html = `<h2>Sonuç</h2>
+    <div class="sonuc-baslik" style="color:${renk}">${baslik}</div>${rozet}`;
+
+  if (r.guvenilir){
+    html += `<p style="margin:10px 0 0;font-size:14px">${SINIF_METIN[r.sinifIndex]}</p>`;
+  } else {
+    html += `<div class="banner warn" style="margin:10px 0 0">Model bu değerler için yeterince emin değil. En olası sınıf
+      “${meta.classes[r.sinifIndex]}” olsa da sonuç kesin olarak sunulmuyor. Ek tetkikler ve hekim değerlendirmesi önerilir.</div>`;
+  }
+
+  html += `<div style="margin-top:12px">`;
+  r.olasiliklar.forEach((p, i) => {
+    html += `<div class="bar"><div class="row"><span>${meta.classes[i]}</span><b>${yuzde(p)}</b></div>
+      <div class="track"><div class="fill" style="background:${SINIF_RENK[i]}" data-w="${(p*100).toFixed(1)}"></div></div></div>`;
+  });
+  html += `</div>`;
+
+  if (v.uyari > 0){
+    html += `<div class="banner warn">${v.uyari} değer eğitim verisinin tipik aralığı dışında (${v.disAralik.join(", ")}). Tahmin daha az güvenilir olabilir.</div>`;
+  }
+  html += `<div class="yasal"><b>Bu sonuç yapay zekâ destekli bir ön değerlendirmedir; tıbbi tanı yerine geçmez.</b>
+    Hamile, çocuk ve kanser hastaları için tasarlanmamıştır. Kesin tanı için hekime başvurun.
+    <div style="margin-top:6px" class="hint">Hesaplama süresi: ${ms.toFixed(1)} ms (cihaz üzerinde, internetsiz)</div></div>`;
+
+  sonuc.innerHTML = html;
+  sonuc.style.display = "block";
+  requestAnimationFrame(() => { sonuc.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"); });
+  sonuc.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ---------- Örnek doldur / Temizle ---------- */
+function ornekDoldur(ad){
+  const o = ORNEKLER[ad];
+  alanEl.GENDER.input.value = String(o.GENDER);
+  for (const a of ALANLAR) alanEl[a.key].input.value = String(o[a.key]).replace(".", ",");
+  Object.keys(alanEl).forEach(temizleAlan);
+  $("#sonuc").style.display = "none"; $("#formOzet").textContent = "";
+}
+function temizle(){
+  alanEl.GENDER.input.value = "";
+  for (const a of ALANLAR) alanEl[a.key].input.value = "";
+  Object.keys(alanEl).forEach(temizleAlan);
+  $("#sonuc").style.display = "none"; $("#formOzet").textContent = "";
+}
+
+/* ---------- Model yükleme ---------- */
+function modeliAyarla(m){
+  if (!m || !m.meta || !m.trees) throw new Error("Geçersiz model dosyası.");
+  MODELX = m;
+  $("#modelBanner").style.display = "none";
+  $("#btnAnaliz").disabled = false;
+  const meta = m.meta;
+  $("#modelBilgi").innerHTML =
+    `<b>Algoritma</b><span>${meta.model} (${m.trees.length} ağaç)</span>
+     <b>Girdi</b><span>${meta.features.length} özellik (cinsiyet + CBC)</span>
+     <b>Çıktı</b><span>${meta.classes.join(" / ")}</span>
+     <b>Güven eşiği</b><span>%${Math.round(meta.reliable_threshold*100)}</span>`;
+}
+function modelYokUyarisi(metin){
+  $("#modelBanner").style.display = "block";
+  $("#modelBannerText").textContent = metin;
+  $("#btnAnaliz").disabled = true;
+}
+
+/* ---------- Sekmeler ---------- */
+function sekme(ad){
+  $("#v-analiz").classList.toggle("on", ad === "analiz");
+  $("#v-hakkinda").classList.toggle("on", ad === "hakkinda");
+  $("#nAnaliz").classList.toggle("on", ad === "analiz");
+  $("#nHakkinda").classList.toggle("on", ad === "hakkinda");
+  window.scrollTo({top:0});
+}
+
+/* ---------- PDF rapor içe aktarma ---------- */
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function dosyaOku(dosya){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error("Dosya okunamadı.")); r.readAsArrayBuffer(dosya); });
+}
+function raporuFormaYaz(sonuc){
+  const ozet = $("#importOzet");
+  const anahtarlar = ALANLAR.map(a => a.key);
+  const okunan = [], eksik = [], uyarili = [];
+
+  for (const k of anahtarlar){
+    const v = sonuc.degerler[k];
+    if (!v){ eksik.push(k); continue; }
+    const e = alanEl[k];
+    e.input.value = String(v.metin).replace(".", ",");
+    e.wrap.classList.remove("err","warn","okundu");
+    if (v.uyari){ e.wrap.classList.add("warn"); e.msg.textContent = v.uyari + ". Kontrol edin."; uyarili.push(k); }
+    else { e.wrap.classList.add("okundu"); e.msg.textContent = "Rapordan okundu"; }
+    okunan.push(k);
+  }
+  let cinsiyetMetni = "";
+  if (sonuc.cinsiyet !== null){
+    const g = alanEl.GENDER; g.input.value = String(sonuc.cinsiyet);
+    g.wrap.classList.remove("err","warn","okundu"); g.wrap.classList.add("okundu"); g.msg.textContent = "Rapordan okundu";
+    cinsiyetMetni = ", cinsiyet";
+  }
+  $("#sonuc").style.display = "none"; $("#formOzet").textContent = "";
+
+  if (okunan.length === 0){
+    ozet.innerHTML = `<div class="banner warn">Raporda CBC değeri bulunamadı. Değerleri elle girebilirsiniz.</div>`;
+    return;
+  }
+  let html = `<div class="banner ${eksik.length || uyarili.length ? "warn" : "info"}">
+    <b>${okunan.length}/${anahtarlar.length} CBC değeri okundu${cinsiyetMetni}.</b> Değerleri raporla karşılaştırıp kontrol edin, sonra <b>Analiz Et</b>'e basın.<ul>`;
+  if (sonuc.cinsiyet === null) html += `<li>Cinsiyet bulunamadı; elle seçin.</li>`;
+  if (eksik.length) html += `<li>Bulunamadı (elle girin): ${esc(eksik.join(", "))}</li>`;
+  if (uyarili.length) html += `<li>Birim uyarısı olan alanlar (turuncu): ${esc(uyarili.join(", "))}</li>`;
+  sonuc.notlar.forEach(n => html += `<li>${esc(n)}</li>`);
+  html += `</ul></div>`;
+  ozet.innerHTML = html;
+  $("#formKart").scrollIntoView({behavior:"smooth", block:"start"});
+}
+$("#pdfDosya").addEventListener("change", async ev => {
+  const dosya = ev.target.files[0];
+  if (!dosya) return;
+  const ozet = $("#importOzet");
+  ozet.innerHTML = `<div class="banner info">Rapor okunuyor…</div>`;
+  try {
+    if (!/\.pdf$/i.test(dosya.name) && dosya.type !== "application/pdf") throw new Error("Şimdilik yalnızca PDF desteklenir (metin içeren rapor).");
+    if (dosya.size > 15 * 1024 * 1024) throw new Error("Dosya çok büyük (en fazla 15 MB).");
+    const buf = await dosyaOku(dosya);
+    raporuFormaYaz(await raporOku(buf));
+  } catch (e) {
+    ozet.innerHTML = `<div class="banner bad">${esc(e.message)}</div>`;
+  } finally { ev.target.value = ""; }
+});
+
+/* ---------- Başlat ---------- */
+
+formuKur();
+$("#btnAnaliz").addEventListener("click", analizEt);
+$("#btnTemizle").addEventListener("click", temizle);
+$("#nAnaliz").addEventListener("click", () => sekme("analiz"));
+$("#nHakkinda").addEventListener("click", () => sekme("hakkinda"));
+$("#ornekler").addEventListener("click", e => { const b = e.target.closest("[data-ornek]"); if (b) ornekDoldur(b.dataset.ornek); });
+
+if (typeof window.MODEL !== "undefined") {
+  modeliAyarla(window.MODEL);
+} else {
+  modelYokUyarisi("model.js bulunamadı. Test için model.json dosyasını aşağıdan seçebilirsiniz.");
+}
+$("#modelDosya").addEventListener("change", ev => {
+  const dosya = ev.target.files[0]; if (!dosya) return;
+  const okuyucu = new FileReader();
+  okuyucu.onload = () => { try { modeliAyarla(JSON.parse(okuyucu.result)); } catch(e){ modelYokUyarisi("Dosya okunamadı: " + e.message); } };
+  okuyucu.readAsText(dosya);
+});
+</script>
+</body>
+</html>

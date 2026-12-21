@@ -1,0 +1,28 @@
+{
+  "model": "Random Forest",
+  "ozellikler": [
+    "GENDER",
+    "WBC",
+    "NE#",
+    "LY#",
+    "MO#",
+    "EO#",
+    "BA#",
+    "RBC",
+    "HGB",
+    "HCT",
+    "MCV",
+    "MCH",
+    "MCHC",
+    "RDW",
+    "PLT",
+    "MPV",
+    "PCT",
+    "PDW"
+  ],
+  "siniflar": {
+    "0": "Sağlıklı",
+    "1": "Demir eksikliği",
+    "2": "Diğer anemi"
+  }
+}
